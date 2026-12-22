@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a1630">
+  <title>Payer · PaiementQR</title>
+  <link rel="preload" href="/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/InterDisplay-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="pay-page">
+  <div class="wrap">
+    <header class="topbar on-dark no-print">
+      <span class="brand">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="#fff" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="#fff" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="#fff" stroke-width="2"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z" fill="#f06418"/></svg></span>
+        <b class="wm">Paiement<span>QR</span></b>
+      </span>
+      <span class="secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Paiement sécurisé</span>
+    </header>
+
+    <main>
+      <div id="loading" class="card loading"><div class="spinner"></div></div>
+
+      <!-- Vente introuvable ou expirée -->
+      <div id="view-stop" class="card state bad" hidden>
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 7v6M12 17h.01"/></svg></div>
+        <h1 id="stop-title"></h1>
+        <p class="muted" id="stop-text"></p>
+      </div>
+
+      <!-- Récapitulatif + paiement -->
+      <div id="view-pay" hidden>
+        <div class="card bill">
+          <div class="merchant"><span class="avatar" id="vendor-initial"></span><span>Vous payez <b id="vendor"></b></span></div>
+          <div class="amount"><span id="amount"></span><small>FCFA</small></div>
+          <div class="chip" id="product"></div>
+          <div class="timer">
+            <div class="row"><span>QR code valable encore</span><b id="timer"></b></div>
+            <div class="bar" id="bar-wrap"><i id="bar"></i></div>
+          </div>
+        </div>
+
+        <div id="failed-note" class="error" role="alert" hidden>
+          Le paiement précédent n'a pas abouti. Vous pouvez réessayer.
+        </div>
+
+        <form id="pay-form" class="card" novalidate>
+          <div id="collect">
+            <h2>Moyen de paiement</h2>
+            <div class="methods" id="methods"></div>
+            <label for="phone">Votre numéro de téléphone</label>
+            <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="07 00 00 00 00">
+          </div>
+          <div id="redirect-note">
+            <h2>Payez avec votre opérateur</h2>
+            <p class="muted">Vous choisirez votre opérateur à l'étape suivante, sur la page sécurisée de paiement.</p>
+            <div class="ops pay-ops">
+              <span class="op"><i class="wave"></i>Wave</span>
+              <span class="op"><i class="orange"></i>Orange Money</span>
+              <span class="op"><i class="mtn"></i>MTN MoMo</span>
+              <span class="op"><i class="moov"></i>Moov Money</span>
+            </div>
+          </div>
+          <div id="pay-error" class="error" role="alert" hidden></div>
+          <button class="btn" id="pay-btn"></button>
+          <p class="footnote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3z"/></svg>Votre code secret n'est jamais demandé sur cette page.</p>
+        </form>
+      </div>
+
+      <!-- Paiement en cours -->
+      <div id="view-wait" class="card state wait" hidden>
+        <div class="icon"><div class="spinner"></div></div>
+        <h1>Paiement en cours</h1>
+        <p class="muted">Validez le paiement chez votre opérateur. Cette page se met à jour toute seule.</p>
+        <div id="wait-error" class="error" role="alert" hidden></div>
+        <button class="btn ghost" id="retry"></button>
+      </div>
+
+      <!-- Reçu -->
+      <div id="view-paid" class="card receipt" hidden>
+        <div class="top state ok">
+          <div class="icon ok-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+          <h1>Paiement réussi</h1>
+          <div class="amount"><span id="r-amount"></span><small>FCFA</small></div>
+        </div>
+        <div class="tear"></div>
+        <dl class="rows">
+          <div><dt>Reçu n°</dt><dd id="r-no"></dd></div>
+          <div><dt>Vendeur</dt><dd id="r-vendor"></dd></div>
+          <div><dt>Produit</dt><dd id="r-product"></dd></div>
+          <div><dt>Payé avec</dt><dd id="r-method"></dd></div>
+          <div id="r-phone-row"><dt>Numéro</dt><dd id="r-phone"></dd></div>
+          <div><dt>Date</dt><dd id="r-date"></dd></div>
+        </dl>
+        <div class="actions no-print">
+          <button class="btn ghost" id="print">Enregistrer ou imprimer le reçu</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/common.js"></script>
+  <script src="/pay.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "paiement-qr",
+  "version": "1.0.0",
+  "description": "MVP - Application de paiement par QR code (Wave / Mobile Money) - mode simulation",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node test/smoke.js",
+    "test:cinetpay": "node test/cinetpay-flow.js",
+    "check:cinetpay": "node test/check-cinetpay.js",
+    "deploy": "bash deploy/deploy.sh",
+    "deploy:win": "powershell -NoProfile -ExecutionPolicy Bypass -File deploy/deploy.ps1"
+  },
+  "engines": {
+    "node": "22.x"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.18.0",
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4"
+  }
+}

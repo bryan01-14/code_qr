@@ -1,0 +1,2 @@
+Inter (Rasmus Andersson) - SIL Open Font License 1.1 - https://github.com/rsms/inter
+Sous-ensembles woff2 générés pour PaiementQR.

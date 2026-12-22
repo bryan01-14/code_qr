@@ -1,0 +1,6 @@
+.env
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+deploy
+test

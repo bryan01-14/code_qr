@@ -1,0 +1,23 @@
+# Déploiement Render (render.com) : "New > Blueprint" puis choisir ce dépôt GitHub.
+# Les secrets (sync: false) se saisissent dans le tableau de bord Render, jamais ici.
+services:
+  - type: web
+    name: paiement-qr
+    runtime: docker
+    plan: starter            # un disque persistant demande une offre payante
+    healthCheckPath: /health
+    disk:
+      name: donnees
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: PAYMENT_PROVIDER
+        value: cinetpay
+      - key: PUBLIC_URL
+        sync: false          # ex. https://paiement-qr.onrender.com
+      - key: CINETPAY_API_KEY
+        sync: false
+      - key: CINETPAY_API_PASSWORD
+        sync: false
+      - key: CINETPAY_CLIENT_EMAIL
+        sync: false

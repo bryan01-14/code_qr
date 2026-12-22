@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Opérateur simulé</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="sim-banner"><b>SIMULATION</b> · AUCUN ARGENT RÉEL</div>
+  <div class="wrap">
+    <div class="topbar"><span class="brand"><b class="wm">Opérateur <span>simulé</span></b></span></div>
+    <main>
+      <div id="loading" class="card loading"><div class="spinner"></div></div>
+
+      <form id="form" class="card" novalidate hidden>
+        <h1 id="method"></h1>
+        <p class="muted">Confirmez le paiement à <b id="merchant"></b></p>
+        <div class="amount center"><span id="amount"></span><small>FCFA</small></div>
+        <dl class="rows" id="sim-rows">
+          <div><dt>Compte débité</dt><dd id="phone"></dd></div>
+        </dl>
+        <label for="pin">Code secret (4 chiffres)</label>
+        <input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+        <p class="note">Test : n'importe quel code valide le paiement, sauf <b>0000</b> qui le fait échouer.</p>
+        <div id="error" class="error" role="alert" hidden></div>
+        <button class="btn" id="confirm">Confirmer le paiement</button>
+        <button class="btn ghost" id="cancel" type="button">Annuler</button>
+      </form>
+
+      <div id="gone" class="card state bad" hidden>
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 7v6M12 17h.01"/></svg></div>
+        <h1>Session terminée</h1>
+        <p class="muted">Cette session de paiement n'est plus active.</p>
+        <a id="back" class="link" href="/">Revenir à la vente</a>
+      </div>
+    </main>
+  </div>
+
+  <script src="/common.js"></script>
+  <script src="/sim.js"></script>
+</body>
+</html>

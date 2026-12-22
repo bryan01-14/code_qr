@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a1630">
+  <title>Espace vendeur · PaiementQR</title>
+  <link rel="preload" href="/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/InterDisplay-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+  <!-- ===================== CONNEXION / INSCRIPTION ===================== -->
+  <main id="auth" class="auth" hidden>
+    <section class="auth-art on-dark">
+      <a class="brand" href="/">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="#fff" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="#fff" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="#fff" stroke-width="2"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z" fill="#f06418"/></svg></span>
+        <b class="wm">Paiement<span>QR</span></b>
+      </a>
+      <h1>Encaissez <em>en un scan.</em></h1>
+      <p>Le client scanne, choisit son opérateur et paie. Vous êtes prévenu en temps réel.</p>
+      <ul class="auth-points">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>Un QR unique par vente, valable 10 minutes</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3z"/><path d="m9 12 2 2 4-4"/></svg>Paiement vérifié auprès de l'opérateur</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>Suivi de vos ventes en direct</li>
+      </ul>
+      <div class="ops">
+        <span class="op"><i class="wave"></i>Wave</span>
+        <span class="op"><i class="orange"></i>Orange Money</span>
+        <span class="op"><i class="mtn"></i>MTN MoMo</span>
+        <span class="op"><i class="moov"></i>Moov Money</span>
+      </div>
+    </section>
+
+    <section class="auth-main">
+      <div class="card auth-card">
+        <h2 id="auth-title">Connexion vendeur</h2>
+        <p class="sub" id="auth-sub">Heureux de vous revoir. Entrez votre numéro et votre code PIN.</p>
+        <form id="auth-form" novalidate>
+          <div id="name-field" hidden>
+            <label for="name">Nom de la boutique</label>
+            <input id="name" autocomplete="organization" maxlength="60" placeholder="Ex. Boutique Awa">
+          </div>
+          <label for="phone">Numéro de téléphone</label>
+          <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="07 00 00 00 00">
+          <label for="pin">Code PIN <span class="muted">(4 à 6 chiffres)</span></label>
+          <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" placeholder="••••">
+          <div id="auth-error" class="error" role="alert" hidden></div>
+          <button class="btn" id="auth-submit">Se connecter</button>
+        </form>
+        <p class="auth-switch"><span id="auth-switch-text">Pas encore de compte ?</span> <button id="auth-switch" class="link">Créer un compte vendeur</button></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== TABLEAU DE BORD ===================== -->
+  <main id="dash" hidden>
+    <header class="dash-hero on-dark">
+      <div class="wrap wide">
+        <div class="topbar">
+          <a class="brand" href="/">
+            <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="#fff" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="#fff" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="#fff" stroke-width="2"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z" fill="#f06418"/></svg></span>
+            <b class="wm">Paiement<span>QR</span></b>
+          </a>
+          <button id="logout" class="pill-btn" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+            Déconnexion
+          </button>
+        </div>
+
+        <div class="hello">
+          <span class="live">En direct</span>
+          <h1 id="hello">Bonjour</h1>
+          <p id="today-date"></p>
+        </div>
+
+        <div class="stats">
+          <div class="stat main">
+            <div class="k">Encaissé aujourd'hui</div>
+            <div class="v"><span id="today-total">0</span><small>FCFA</small></div>
+          </div>
+          <div class="stat">
+            <div class="k">Ventes payées</div>
+            <div class="v" id="today-count">0</div>
+          </div>
+          <div class="stat">
+            <div class="k">Dernier paiement</div>
+            <div class="v" id="last-paid">—</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap wide dash-body">
+      <div class="dash-grid">
+
+        <!-- Nouvelle vente -->
+        <section class="card">
+          <div class="card-head">
+            <h2>Nouvelle vente</h2>
+            <span class="step">Étape 1</span>
+          </div>
+          <form id="sale-form" novalidate>
+            <span class="label">Produit</span>
+            <div class="choices" id="choices" role="radiogroup" aria-label="Produit"></div>
+
+            <label for="qty">Quantité</label>
+            <div class="stepper">
+              <button type="button" id="qty-minus" aria-label="Diminuer la quantité">−</button>
+              <input id="qty" type="text" inputmode="numeric" value="1" maxlength="3" aria-live="polite">
+              <button type="button" id="qty-plus" aria-label="Augmenter la quantité">+</button>
+            </div>
+
+            <div class="total">
+              <div>
+                <div class="k">Total à encaisser</div>
+                <div class="detail" id="total-detail"></div>
+              </div>
+              <div class="amount"><span id="total">0</span><small>FCFA</small></div>
+            </div>
+            <p class="hint" id="total-hint" hidden></p>
+            <div id="sale-error" class="error" role="alert" hidden></div>
+            <button class="btn" id="sale-submit">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/></svg>
+              Générer le QR code
+            </button>
+          </form>
+        </section>
+
+        <!-- QR code -->
+        <section class="card qr-panel" id="current">
+          <div class="card-head">
+            <h2>QR de paiement</h2>
+            <span class="step">Étape 2</span>
+          </div>
+
+          <div id="current-empty" class="qr-empty">
+            <div class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/></svg></div>
+            <h2>Le QR apparaîtra ici</h2>
+            <p>Choisissez un produit et la quantité, puis générez le QR code. Le client le scanne avec son téléphone.</p>
+          </div>
+
+          <div id="current-qr" hidden>
+            <div class="qr-frame"><img id="qr" class="qr" alt="QR code de paiement"></div>
+            <div class="amount"><span id="cur-amount"></span><small>FCFA</small></div>
+            <div class="qr-meta"><span id="cur-product"></span><span id="cur-status" class="badge pending"></span></div>
+            <div class="timer">
+              <div class="row"><span>Valable encore</span><b id="cur-timer"></b></div>
+              <div class="bar" id="cur-bar-wrap"><i id="cur-bar"></i></div>
+            </div>
+            <p class="payurl" id="cur-url"></p>
+          </div>
+
+          <div id="current-done" class="state" hidden>
+            <div class="icon" id="done-icon"></div>
+            <h2 id="done-title"></h2>
+            <p class="muted" id="done-text"></p>
+            <button type="button" class="btn ghost" id="new-sale">Nouvelle vente</button>
+          </div>
+        </section>
+
+        <!-- Historique -->
+        <section class="card span-2">
+          <div class="card-head">
+            <h2>Dernières ventes</h2>
+            <span class="muted" id="sales-count"></span>
+          </div>
+          <ul class="sales" id="sales"></ul>
+          <p class="empty-list" id="no-sales">Aucune vente pour le moment. Votre première vente s'affichera ici.</p>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="/common.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
